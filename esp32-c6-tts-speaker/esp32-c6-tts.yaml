@@ -1,0 +1,104 @@
+# ESP32-C6 local TTS and test tones, anonymized example.
+# Retain the working device's Wi-Fi/API/OTA configuration when adapting it.
+esphome:
+  name: esp32-c6-tts
+  friendly_name: ESP32-C6 TTS
+
+esp32:
+  variant: esp32c6
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret audio_api_key
+
+ota:
+  - platform: esphome
+    password: !secret audio_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "ESP32-C6 TTS Fallback"
+    password: !secret audio_fallback_password
+
+captive_portal:
+
+i2s_audio:
+  id: audio_bus
+  i2s_lrclk_pin: GPIO3
+  i2s_bclk_pin: GPIO2
+
+speaker:
+  - platform: i2s_audio
+    id: audio_speaker
+    i2s_audio_id: audio_bus
+    dac_type: external
+    i2s_dout_pin: GPIO1
+    channel: mono
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+rtttl:
+  id: tone_generator
+  speaker: audio_speaker
+  gain: 90%
+
+number:
+  - platform: template
+    name: "Test tone volume"
+    id: tone_volume
+    icon: "mdi:volume-high"
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: 90
+    set_action:
+      - lambda: |-
+          id(tone_generator).set_gain(x / 100.0f);
+
+button:
+  - platform: template
+    name: "Test speaker"
+    icon: "mdi:speaker-play"
+    on_press:
+      - rtttl.stop
+      - lambda: |-
+          id(tone_generator).set_gain(id(tone_volume).state / 100.0f);
+      - rtttl.play: "test:d=4,o=5,b=120:c,e,g,c6"
+
+  - platform: template
+    name: "Test warning tone"
+    icon: "mdi:alarm-light"
+    on_press:
+      - rtttl.stop
+      - lambda: |-
+          id(tone_generator).set_gain(id(tone_volume).state / 100.0f);
+      - rtttl.play: "siren:d=8,o=5,b=140:c,g,c,g,c,g,c,g,c,g,c,g"
+
+  - platform: template
+    name: "Stop test tone"
+    icon: "mdi:stop"
+    on_press:
+      - rtttl.stop
+
+media_player:
+  - platform: speaker
+    name: "Voice speaker"
+    id: voice_speaker
+    announcement_pipeline:
+      speaker: audio_speaker
+      format: WAV
+      sample_rate: 16000
+      num_channels: 1
+    buffer_size: 32000
+    volume_initial: 90%
+    task_stack_in_psram: false
