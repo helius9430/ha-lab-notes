@@ -1,0 +1,84 @@
+# Replace the example entity IDs and notification action with your own.
+alias: Smoke alarms - smoke, battery and availability
+description: Supplementary monitoring of WOOX R7049 alarms.
+triggers:
+  - trigger: state
+    entity_id:
+      - binary_sensor.smoke_alarm_1
+      - binary_sensor.smoke_alarm_2
+    to: "on"
+    id: smoke
+
+  - trigger: state
+    entity_id:
+      - sensor.smoke_alarm_1_battery
+      - sensor.smoke_alarm_2_battery
+    to: null
+    id: battery
+
+  - trigger: state
+    entity_id:
+      - binary_sensor.smoke_alarm_1
+      - binary_sensor.smoke_alarm_2
+    to: "unavailable"
+    for: "00:01:00"
+    id: unavailable
+
+conditions: []
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: smoke
+        sequence:
+          - action: notify.mobile_app_your_iphone
+            data:
+              title: "SMOKE ALARM!"
+              message: >-
+                Smoke detected!
+                Device: {{ trigger.to_state.name }}.
+                Time: {{ now().strftime('%H:%M:%S') }}.
+              data:
+                push:
+                  sound:
+                    name: default
+                    critical: 1
+                    volume: 1.0
+
+      - conditions:
+          - condition: trigger
+            id: battery
+          - condition: template
+            value_template: >-
+              {{
+                trigger.to_state is not none
+                and 0 <= (trigger.to_state.state | float(101)) <= 10
+                and (
+                  trigger.from_state is none
+                  or (trigger.from_state.state | float(101)) > 10
+                )
+              }}
+        sequence:
+          - action: notify.mobile_app_your_iphone
+            data:
+              title: "Smoke alarm: low battery"
+              message: >-
+                Device: {{ trigger.to_state.name }}.
+                Battery category: {{ trigger.to_state.state | float | round(0) }}%.
+                Replace the batteries.
+
+      - conditions:
+          - condition: trigger
+            id: unavailable
+        sequence:
+          - action: notify.mobile_app_your_iphone
+            data:
+              title: "Smoke alarm unavailable"
+              message: >-
+                Device: {{ trigger.to_state.name }}.
+                Check batteries and the Zigbee connection.
+                Time: {{ now().strftime('%H:%M:%S') }}.
+
+mode: parallel
+max: 10
