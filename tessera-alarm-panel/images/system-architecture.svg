@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="350" viewBox="0 0 1040 350" role="img" aria-label="Sensors report to Home Assistant Alarmo; Wi-Fi links Home Assistant with four- and five-inch Tessera displays.">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#2873a4"/></marker></defs>
+<rect width="1040" height="350" rx="20" fill="#eff5f8"/>
+<g font-family="Arial,sans-serif" text-anchor="middle" fill="#17344a">
+<text x="520" y="38" font-weight="bold" font-size="24">A single alarm controller, two touchscreen interfaces</text>
+<rect x="28" y="116" width="235" height="116" rx="15" fill="#ffffff" stroke="#90b2c9" stroke-width="2"/>
+<text x="145" y="155" font-size="21" font-weight="bold">Existing sensors</text><text x="145" y="183" font-size="17">Door / window</text><text x="145" y="207" font-size="17">Motion</text>
+<rect x="340" y="98" width="283" height="153" rx="15" fill="#dbeeff" stroke="#2873a4" stroke-width="3"/>
+<text x="481" y="140" font-size="24" font-weight="bold">Home Assistant</text><text x="481" y="173" font-size="22" font-weight="bold">Alarmo</text><text x="481" y="201" font-size="16">Rules • PINs • state</text><text x="481" y="226" font-size="16">Entry / exit delays</text>
+<rect x="752" y="70" width="257" height="99" rx="15" fill="#ffffff" stroke="#90b2c9" stroke-width="2"/>
+<text x="880" y="107" font-size="20" font-weight="bold">4″ ESP32-S3</text><text x="880" y="136" font-size="17">Tessera / ESPHome</text>
+<rect x="752" y="192" width="257" height="99" rx="15" fill="#ffffff" stroke="#90b2c9" stroke-width="2"/>
+<text x="880" y="229" font-size="20" font-weight="bold">5″ ESP32-S3</text><text x="880" y="258" font-size="17">Tessera / ESPHome</text>
+<g stroke="#2873a4" stroke-width="3" fill="none" marker-end="url(#arrow)"><path d="M263 174H334"/><path d="M629 157L745 119" marker-start="url(#arrow)"/><path d="M629 194L745 235" marker-start="url(#arrow)"/></g>
+<text x="298" y="158" font-size="12">Events</text><text x="684" y="177" font-size="15" font-weight="bold">Wi-Fi</text>
+<text x="520" y="327" font-size="16">State is returned by Home Assistant; the displays request actions.</text>
+</g></svg>
