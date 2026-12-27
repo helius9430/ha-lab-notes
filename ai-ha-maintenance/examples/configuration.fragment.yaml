@@ -1,0 +1,16 @@
+# Merge into configuration.yaml rather than duplicating rest_command.
+# Start read-only. Substitute your actual conversation entity ID.
+rest_command:
+  ha_maintenance_ai:
+    url: !secret ha_maintenance_url
+    method: POST
+    headers:
+      Authorization: !secret ha_maintenance_token
+      Content-Type: "application/json"
+    payload: >-
+      {
+        "agent_id": "conversation.ha_maintenance",
+        "language": "en",
+        "text": {{ maintenance_request | default("Check all Home Assistant updates and report. Do not install or change anything.") | to_json }}
+      }
+    timeout: 600

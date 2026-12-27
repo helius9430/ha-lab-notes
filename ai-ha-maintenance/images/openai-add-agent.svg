@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="262" viewBox="0 0 1100 262" role="img" aria-label="OpenAI integration – add a conversation agent">
+<rect width="1100" height="262" rx="16" fill="#171c24"/>
+<rect x="0" y="0" width="100%" height="74" rx="16" fill="#263345"/>
+<text x="26" y="30" fill="#e0f0fe" font-family="Arial,sans-serif" font-size="21" font-weight="bold">OpenAI integration – add a conversation agent</text>
+<text x="26" y="55" fill="#95b6d2" font-family="Arial,sans-serif" font-size="14">English translation of the actual lab screenshot · illustrative interface</text>
+<text x="30" y="116" fill="#f3f6fb" font-family="Arial,sans-serif" font-size="22">OpenAI  •  Requires internet</text>
+<rect x="28" y="145" width="160" height="47" rx="23" fill="#126caa"/>
+<text x="108.0" y="174" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20">Add service</text>
+<rect x="201" y="145" width="288" height="47" rx="23" fill="#126caa"/>
+<text x="345.0" y="174" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20">+ Add conversation agent</text>
+<rect x="502" y="145" width="184" height="47" rx="23" fill="#126caa"/>
+<text x="594.0" y="174" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20">+ Add AI task</text>
+<rect x="699" y="145" width="245" height="47" rx="23" fill="#126caa"/>
+<text x="821.5" y="174" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20">+ Add AI evaluation</text>
+<text x="30" y="232" fill="#f3f6fb" font-family="Arial,sans-serif" font-size="22">Select the conversation agent option to create HA Maintenance.</text>
+</svg>

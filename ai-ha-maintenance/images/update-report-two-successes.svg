@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="320" viewBox="0 0 1100 320" role="img" aria-label="Automation trace – reported update results">
+<rect width="1100" height="320" rx="16" fill="#171c24"/>
+<rect x="0" y="0" width="100%" height="74" rx="16" fill="#263345"/>
+<text x="26" y="30" fill="#e0f0fe" font-family="Arial,sans-serif" font-size="21" font-weight="bold">Automation trace – reported update results</text>
+<text x="26" y="55" fill="#95b6d2" font-family="Arial,sans-serif" font-size="14">English translation of the actual lab screenshot · illustrative interface</text>
+<text x="30" y="116" fill="#f3f6fb" font-family="Arial,sans-serif" font-size="22">I installed two available updates:</text>
+<text x="30" y="164" fill="#8fe0aa" font-family="Arial,sans-serif" font-size="22" font-weight="bold">Tessera Screen Manager – 0.4.132 → 0.4.133 – SUCCESS</text>
+<text x="30" y="202" fill="#f3f6fb" font-family="Arial,sans-serif" font-size="22">Verified: entity is off; installed version 0.4.133.</text>
+<text x="30" y="245" fill="#8fe0aa" font-family="Arial,sans-serif" font-size="22" font-weight="bold">Oral-B Live – v0.10.0 → v0.11.0 – SUCCESS</text>
+<text x="30" y="283" fill="#f3f6fb" font-family="Arial,sans-serif" font-size="22">Verified: entity is off; installed version v0.11.0.</text>
+</svg>

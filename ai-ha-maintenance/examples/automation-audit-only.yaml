@@ -1,0 +1,23 @@
+# Paste into a new automation using Edit in YAML.
+# Replace notify.mobile_app_example_phone with your own action.
+alias: AI Home Assistant maintenance - read-only audit
+description: Daily read-only update inventory and report.
+triggers:
+  - trigger: time
+    at: "02:00:00"
+conditions: []
+actions:
+  - action: rest_command.ha_maintenance_ai
+    data:
+      maintenance_request: "Check all available updates. Report their versions and unverified entities. Do not install or change anything."
+    response_variable: maintenance_report
+  - action: notify.mobile_app_example_phone
+    data:
+      title: "HA maintenance audit"
+      message: >-
+        {% if maintenance_report.status == 200 and maintenance_report.content is mapping %}
+          {{ maintenance_report.content.get('response', {}).get('speech', {}).get('plain', {}).get('speech', 'No final report returned. Check traces.') }}
+        {% else %}
+          Maintenance response could not be verified. HTTP {{ maintenance_report.status | default('unknown') }}.
+        {% endif %}
+mode: single

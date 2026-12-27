@@ -1,0 +1,57 @@
+# HIGH-RISK LAB EXAMPLE; do not enable blindly.
+# Based on the actual lab automation, translated/anonymized.
+# Only use after verifying the agent, update policy, backups, restart identifiers,
+# and the notification action on your own HA. It explicitly elects the lab-wide policy.
+alias: AI Home Assistant maintenance - autonomous lab mode
+description: Daily installation with a report and repair-based restart.
+triggers:
+  - trigger: time
+    at: "02:00:00"
+conditions: []
+actions:
+  - action: rest_command.ha_maintenance_ai
+    data:
+      maintenance_request: >-
+        I explicitly authorize the optional lab-wide policy for this maintenance run.
+        Check all offered updates for the local and accessible remote HA systems,
+        install them sequentially, including offered prereleases. If a backup
+        cannot be made, continue under this lab policy. If an independent update
+        fails, continue only where safe. Verify results and report them.
+    response_variable: maintenance_report
+  - action: notify.mobile_app_example_phone
+    data:
+      title: "HA maintenance - daily report"
+      message: >-
+        {% if maintenance_report.status == 200 and maintenance_report.content is mapping %}
+          {{ maintenance_report.content.get('response', {}).get('speech', {}).get('plain', {}).get('speech', 'No final report returned. Check traces.') }}
+        {% else %}
+          Maintenance response could not be verified. HTTP {{ maintenance_report.status | default('unknown') }}.
+        {% endif %}
+  - if:
+      - condition: template
+        value_template: >-
+          {{ maintenance_report.status == 200
+             and (issues().values()
+                  | selectattr('domain', 'eq', 'marketplace')
+                  | selectattr('issue_id', 'match', '^restart_required_')
+                  | list | count > 0) }}
+    then:
+      - action: notify.mobile_app_example_phone
+        data:
+          title: "HA maintenance - restart"
+          message: "Marketplace repair requests a restart. Home Assistant will restart in 30 seconds."
+      - delay:
+          seconds: 30
+      # Check again: the repair may have been cleared or an update may be running.
+      - condition: template
+        value_template: >-
+          {{ issues().values()
+             | selectattr('domain', 'eq', 'marketplace')
+             | selectattr('issue_id', 'match', '^restart_required_')
+             | list | count > 0
+             and (states.update
+                  | selectattr('attributes.in_progress', 'defined')
+                  | selectattr('attributes.in_progress', 'eq', true)
+                  | list | count == 0) }}
+      - action: homeassistant.restart
+mode: single

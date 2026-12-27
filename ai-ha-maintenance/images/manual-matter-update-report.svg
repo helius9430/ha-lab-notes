@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="294" viewBox="0 0 1100 294" role="img" aria-label="Assist – manual update test">
+<rect width="1100" height="294" rx="16" fill="#171c24"/>
+<rect x="0" y="0" width="100%" height="74" rx="16" fill="#263345"/>
+<text x="26" y="30" fill="#e0f0fe" font-family="Arial,sans-serif" font-size="21" font-weight="bold">Assist – manual update test</text>
+<text x="26" y="55" fill="#95b6d2" font-family="Arial,sans-serif" font-size="14">English translation of the actual lab screenshot · illustrative interface</text>
+<rect x="18" y="94" width="1064" height="93" rx="12" fill="#125480"/>
+<text x="37" y="122" fill="#fff" font-family="Arial,sans-serif" font-size="20">Run update.install for update.matter_server_update.</text>
+<text x="37" y="150" fill="#fff" font-family="Arial,sans-serif" font-size="20">Wait for the result and verify whether Matter Server has updated to 9.4.0.</text>
+<text x="30" y="220" fill="#8fe0aa" font-family="Arial,sans-serif" font-size="22" font-weight="bold">Matter Server successfully updated to 9.4.0.</text>
+<text x="30" y="260" fill="#f3f6fb" font-family="Arial,sans-serif" font-size="22">The update is no longer available and the add-on is running.</text>
+</svg>
