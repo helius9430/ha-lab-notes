@@ -10,7 +10,7 @@ A wall-mounted touch display can be much more useful than a conventional keypad.
 
 The idea was simple: make the alarm state obvious, make the controls larger, and use short, meaningful labels instead of confusing text. No additional keypad hardware was needed.
 
-> **Project status:** The colour and icon-size modifications were built and deployed in the lab. The photos below show real intermediate results, not generated mock-ups. The 5-inch display is now photographed before and after the single-line status and font-size refinements. The 4-inch layout retains its original text size; a final full-dashboard photo of the 4-inch panel is still pending.
+> **Project status (29 December 2026):** The customised firmware is now running on three physical displays (one 4-inch and two 5-inch), based on upstream source tag `screens-v0.4.135`. The photos below document real intermediate results, not generated mock-ups. The final square layout uses a centred two-line alarm status, while the widescreen layout uses larger, fitted text. A separate local update pipeline preserves the customisations across upstream releases and includes an additional restart for the 4-inch panel. The first unattended update to a future release is still pending.
 
 ## ✨ What this project does
 
@@ -20,6 +20,9 @@ The idea was simple: make the alarm state obvious, make the controls larger, and
 - Enlarges the main shield and mode icons on both square and widescreen displays.
 - Makes labels easier to read and allows local language customisation.
 - Keeps Alarmo in charge of arming, disarming, PIN verification and alarms.
+- Stores custom firmware changes as a version-specific, source-only patch, with separate private device profiles.
+- Checks for new upstream releases daily and builds customised firmware before OTA deployment.
+- Adds a targeted post-update restart for the 4-inch panel to mitigate an intermittent touchscreen problem.
 
 ## 1. Hardware and software
 
@@ -263,7 +266,7 @@ The revised status tile combines the title and state on a single, vertically cen
 
 *Actual 5-inch display showing “Alarm VYPNUTÝ” (Alarm OFF) after the inline layout change. This photo was taken before the next font-size refinement.*
 
-### Latest refinement: bigger text on the 5-inch displays
+### Earlier refinement: bigger text on the 5-inch displays
 
 The first hardware result showed that the wide panel had room for considerably larger text. The next local change targets approximately **45% larger line height** for both the title and status on the 5-inch displays, while leaving the 4-inch display unchanged.
 
@@ -287,7 +290,7 @@ The version-specific [source-only patch script](patches/inline_alarm_text.py) co
 python3 patches/inline_alarm_text.py .tessera-custom-src
 ```
 
-It creates a backup of the affected header, refuses unexpected source anchors and does not compile or upload firmware. The intermediate photo above confirms the initial inline layout. The following full-dashboard photographs show the earlier two-line status and the latest result on the actual 5-inch display. The source targets a 45% increase in line height rather than guaranteeing an exact physical size.
+It creates a backup of the affected header, refuses unexpected source anchors and does not compile or upload firmware. The intermediate photo above confirms the initial inline layout. The following full-dashboard photographs show the earlier two-line status and the latest result on the actual 5-inch display. The source targets a 45% increase in line height rather than guaranteeing an exact physical size. This public script documents the earlier v0.4.133 experiment; it does not contain the complete later iHome customisation or automatic updater.
 
 ### 📷 Complete dashboard: before and after
 
@@ -296,6 +299,19 @@ It creates a backup of the affected header, refuses unexpected source anchors an
 | ![Entire 5-inch dashboard before the inline alarm change](images/05-inch-full-dashboard-before.jpg) | ![Entire 5-inch dashboard after the latest alarm tile change](images/05-inch-full-dashboard-after.jpg) |
 
 The old status was “Alarm / Odbezpečeno” on separate lines. The updated panel shows “Alarm VYPNUTÝ” with spacing between the labels while retaining the green state icon. Both are real images of the same installed dashboard. Unrelated household details in the top bar have been masked for privacy.
+
+### 29 December refinement: separate square and widescreen layouts
+
+After further testing, the square and wide layouts were deliberately separated instead of forcing the same single-line design onto both.
+
+| Feature | 4-inch square panel | 5-inch widescreen panels |
+|---|---|---|
+| Ordinary alarm status | `Alarm` above `OFF`, `ON`, `Doma` or `Noc` | Title and state on one line, where they fit |
+| Text layout | Centred text block beside the state icon, with extra space between rows | Larger, fitted type with Czech state labels |
+| Row spacing | Revised source targets a 12 px gap | Single-line spacing controlled separately |
+| Colour and icons | State-dependent colours and enlarged icons | State-dependent colours and enlarged icons |
+
+The font is selected from the installed fonts according to the available space rather than assuming a fixed pixel size will fit every state. The Czech localisation also covers ordinary dashboard text, including dates and weather. The earlier images in this article remain useful as a record of the design process; they are not photographs of every subsequent refinement.
 
 ## 8. Build the customised firmware
 
@@ -362,7 +378,107 @@ The following is a reproducible checklist, not a claim that every possible failu
 
 **Safety:** This is a home automation interface experiment. It does not replace a certified security alarm, independent alarm signalling, or a reliable backup method of operating the alarm. The display relies on Home Assistant and its network connection.
 
-## 10. 👍 What I learned
+## 10. Firmware updates without losing the custom interface
+
+*Lab update — 29 December 2026*
+
+### Why a separate updater became necessary
+
+An overnight Tessera firmware update replaced the customised firmware on all three screens. The Czech interface, alarm colours and resized icons reverted to their original appearance. Fortunately, the local modified source, device profiles and previous firmware builds were still available. This made it possible to recover the work without redesigning the interface.
+
+I disabled Tessera's **Settings → Updates → Update automatically every day** option for physical screen firmware. The ordinary Tessera application and Home Assistant maintenance remain separate; this does not disable updates to Home Assistant itself. Do not use Tessera's stock firmware update button for these customised panels unless you intend to return to stock firmware. Recheck that setting after application upgrades.
+
+### Preserve source changes, not just compiled binaries
+
+The working modifications were compared with a clean upstream checkout of `screens-v0.4.133` and captured in a Git binary-capable source patch. The private YAML profiles, plugin settings, secrets and firmware binaries were backed up separately. A clean checkout was used to verify that applying the patch reproduced the modified source files.
+
+The complete local patch covered 13 files:
+
+| Source area | Purpose |
+|---|---|
+| `alarm_panel.h`, `alarm_panel_lvgl.h` | Alarm state presentation and detail layout |
+| `tile_layout_lvgl.h`, `tile_line_lvgl.h`, `tile_paint_lvgl.h`, `tile_words_lvgl.h` | Tile geometry, fonts, status text and colours |
+| `alert_life.h`, `screen_standby.h` | Interaction between alarm alerts, backlight and standby |
+| `detail_lvgl.h`, `lock_panel_lvgl.h`, `render_tile_lvgl.h`, `runtime_tiles.h` | Related rendering and runtime integration |
+| `screen_manager/translations/en.json` | Local Czech translations in the fallback dictionary |
+
+All header files listed above are under `components/smart_display/`. The private full patch and updater are not distributed by this article; the existing public patch script is an example of the earlier text-layout experiment.
+
+### Moving from source tag 0.4.133 to 0.4.135
+
+| Upstream source tag | Lab result |
+|---|---|
+| `screens-v0.4.133` | Original customisations and verified patch backup |
+| `screens-v0.4.134` | Patch applied cleanly; all three builds and OTA uploads succeeded |
+| `screens-v0.4.135` | Two patch conflicts resolved manually; all three builds and OTA uploads succeeded |
+
+Version 0.4.135 introduced changes to ambient-light handling. The original patch no longer applied to `alert_life.h` and `screen_standby.h`. Rather than overwriting either file with an older copy or forcing the patch, I used a three-way merge of the original source, the customised source and the new upstream source. The resolution retained the custom alarm backlight logic while integrating the new `room_light::awake()` brightness path.
+
+A fresh patch against the new upstream version was created and checked before compilation. This is the important difference between a maintainable custom firmware workflow and copying old modified headers over every new release.
+
+### The iHome update pipeline
+
+The local shell updater has three distinct phases. Each candidate release gets its own working directory and build data so the previous working build is retained.
+
+1. **Prepare:** download the selected upstream source tag; check patch compatibility before applying it; copy the private configurations and update their pinned source references.
+2. **Build:** compile all three ESPHome device profiles independently, verify the expected custom source marker and record SHA-256 checksums of the resulting firmware files.
+3. **Upload:** verify all recorded checksums and install the matching firmware on each physical display sequentially. Stop on errors instead of blindly continuing.
+
+The Python scheduler checks for new stable upstream releases daily at **03:00 local time** (once during the 03:00–03:09 window). It compares numeric source tag versions, checks release metadata and disk space (at least 8 GiB available before starting), and uses locks to prevent overlapping runs of the scheduler. A persistent pending-update marker blocks further automatic attempts after an interrupted or failed update, so partial deployment can be investigated. The installed-version record is advanced only after the entire upload stage succeeds. Installation and error notifications are sent through Home Assistant to the configured mobile app. The scheduler is started by the SSH & Web Terminal application's startup configuration and does not require the terminal window to remain open.
+
+```mermaid
+flowchart TD
+    A[Daily check at 03:00] --> B{New stable release?}
+    B -- No --> C[Keep current firmware]
+    B -- Yes --> D[Prepare sources and check custom patch]
+    D --> E[Compile all three device profiles]
+    E --> F[Verify firmware checksums]
+    F --> G[Sequential OTA uploads]
+    G --> H[After EXIT upload only: extra restart and availability check]
+    H --> K[Finish remaining uploads if any]
+    K --> I[Record installed version and notify]
+    D -- Error --> J[Stop and notify; review pending update]
+    E -- Error --> J
+    F -- Error --> J
+    G -- Error --> J
+    H -- Error --> J
+    K -- Error --> J
+```
+
+A typical manual run in this lab uses the following three commands. The filename is local to this installation; these are usage examples, not a downloadable universal updater.
+
+```bash
+./ihome-update.sh prepare 0.4.135
+./ihome-update.sh build 0.4.135
+./ihome-update.sh upload 0.4.135
+```
+
+The numeric argument here selects a Tessera **source tag**, not necessarily the firmware version displayed by Screen Manager. Keep board-specific settings and credentials private, and never distribute binaries built with embedded credentials. For another installation, first adapt the profiles, device addresses, restart entity and notification target.
+
+### 4-inch touchscreen: an additional restart after OTA
+
+The square 4-inch display occasionally stopped responding to touch immediately after a firmware upload, even though its ESPHome connection still worked. A normal software restart restored touch operation in the observed cases. The root cause has not been established.
+
+The workaround is intentionally scoped to the 4-inch panel only:
+
+1. Finish its OTA upload successfully.
+2. Wait **20 seconds**, then poll Home Assistant until the panel's restart switch is available and off.
+3. Send one restart command through the Home Assistant API to that panel's restart switch.
+4. Wait another **20 seconds**, check availability again, then continue the update sequence.
+
+Neither 5-inch display receives this extra restart. This is a one-time action after OTA, not a boot-time loop. The additional restart and return to API availability were confirmed in the v0.4.135 upload log. API availability alone does not prove that the physical touchscreen responds, so touch should still be checked after deployment.
+
+### What has actually been verified?
+
+- Custom firmware based on source tags v0.4.134 and v0.4.135 was successfully compiled and uploaded to all three panels using ESPHome 2026.11.1.
+- The 5-inch kitchen panel was checked after installing the merged v0.4.135 build before the other two were updated.
+- The 4-inch panel completed its extra restart and returned to Home Assistant availability.
+- The daily scheduler started automatically after restarting the SSH & Web Terminal application; its HA API token was present and a test notification API call succeeded.
+- A fully unattended update to a *future* upstream release has not yet been observed. New source conflicts still require manual review, and all alarm modes should be retested after updates.
+
+This workflow does not promise that a patch will apply to every future release, nor does it provide automatic rollback of an already updated device. Its purpose is to preserve the local changes, prevent known incompatible builds from being deployed and make recovery easier. Keep an independent way to operate the alarm throughout updates. Back up the private profiles, patch, scripts and known-good firmware securely; ensure the SSH application is enabled at system startup if scheduled checks should survive a full host restart.
+
+## 11. 👍 What I learned
 
 Tessera is a useful starting point for creating a touchscreen interface without designing an entire dashboard application from scratch. By combining it with Alarmo and carefully adjusting the LVGL interface, a small ESP32-S3 display becomes a much more readable alarm control panel.
 
@@ -376,7 +492,9 @@ If you try this project, I would be interested in hearing which board you use an
 - [Alarmo by Niels Faber](https://github.com/nielsfaber/alarmo)
 - [HACS documentation](https://www.hacs.xyz/)
 - [Tessera / ESP Screens by Max Gramser and contributors](https://github.com/MaxGramser/homeassistant_espscreen)
-- [Tessera source version used in this experiment](https://github.com/MaxGramser/homeassistant_espscreen/tree/screens-v0.4.133)
+- [Tessera initial source version used in this experiment](https://github.com/MaxGramser/homeassistant_espscreen/tree/screens-v0.4.133)
+- [Tessera source tag v0.4.134](https://github.com/MaxGramser/homeassistant_espscreen/tree/screens-v0.4.134)
+- [Tessera source tag v0.4.135](https://github.com/MaxGramser/homeassistant_espscreen/tree/screens-v0.4.135)
 - [Upstream AGPL-3.0 licence](https://github.com/MaxGramser/homeassistant_espscreen/blob/screens-v0.4.133/LICENSE)
 - [ESPHome documentation](https://esphome.io/)
 - [Waveshare displays](https://www.waveshare.com/)
